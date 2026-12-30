@@ -16,20 +16,21 @@ pip install etassia
 
 Each platform wheel **vendors** the cdylib, which `scripts/vendor_engine.sh`
 compiles from the pinned etassia-rs commit, and the golden-parity suite runs
-on every wheel platform at build time (the emulated legs included):
+on every shipped wheel platform at build time:
 
 | platform | tag | proof |
 |---|---|---|
 | Linux x86_64 (glibc) | manylinux_2_35 | full suite, native runner |
 | Linux aarch64 (glibc) | manylinux_2_35 | full suite, native arm runner |
 | Linux aarch64 (musl) | musllinux_1_2 | full suite, native arm runner |
-| Linux i686 (glibc) | manylinux_2_28 | full suite under qemu |
-| Linux armv7l (musl) | musllinux_1_2 | full suite under qemu |
-| Linux ppc64le | manylinux_2_28 | full suite under qemu |
-| Linux s390x | manylinux_2_28 | big-endian; full suite under qemu |
-| Linux riscv64 (musl) | musllinux_1_2 | full suite under qemu |
 | macOS x86_64 + arm64 | macosx_11_0_universal2 | lipo'd engine; native runners |
 | Windows x64 / ARM64 / x86 | win_amd64 / win_arm64 / win32 | full suite, native runner |
+
+The QEMU-emulated Linux legs in `.github/workflows/wheels.yml` (i686 glibc,
+armv7l musl, ppc64le, s390x, riscv64 musl) are marked allow-fail: their
+containers fail nondeterministically on the runners, so their wheels are not
+part of the 0.1.0 release and are not claimed here. Re-qualifying them (or
+rebuilding them as runner-side cross builds) is tracked in issue #5.
 
 This package does not ship an sdist, because the Rust engine sources are a
 submodule of this repository and are not part of the source archive, so a
