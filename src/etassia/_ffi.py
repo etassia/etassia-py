@@ -104,6 +104,14 @@ def _bind(lib: ctypes.CDLL) -> None:
         lib.etassia_render_dim.restype = EtassiaBuf
     except AttributeError:
         pass
+    # Version triple query arrives with the same buffer contract.
+    try:
+        lib.etassia_version.argtypes = []
+        lib.etassia_version.restype = EtassiaBuf
+        lib.etassia_version_triple.argtypes = []
+        lib.etassia_version_triple.restype = EtassiaBuf
+    except AttributeError:
+        pass
     # etassia_free takes the EtassiaBuf BY VALUE and frees the buffer at most once.
     lib.etassia_free.argtypes = [EtassiaBuf]
     lib.etassia_free.restype = None
@@ -177,6 +185,9 @@ class NativeContext:
 
     def detect(self, source: str) -> str:
         return detect(source, native_context=self)
+
+    def version(self) -> dict:
+        return version(native_context=self)
 
 
 def load() -> ctypes.CDLL:
@@ -288,3 +299,30 @@ def detect(
     if status != 0:
         _raise_for_wire(data)
     return data.decode("utf-8")
+
+def version(
+    *,
+    library_path: str | Path | None = None,
+    native_context: NativeContext | None = None,
+) -> dict:
+    """The DIM SPEC §4 version triple reported by the engine as a dict."""
+    lib = _resolve_library(library_path, native_context)
+    worker = getattr(lib, "etassia_version", None)
+    if worker is None:
+        raise EtassiaError("the engine carries no etassia_version export")
+    status, data = _exchange(worker(), lib)
+    if status != 0:
+        _raise_for_wire(data)
+    return json.loads(data.decode("utf-8"))
+
+
+def version_triple(
+    *,
+    library_path: str | Path | None = None,
+    native_context: NativeContext | None = None,
+) -> dict:
+    """Alias of :func:`version`."""
+    return version(library_path=library_path, native_context=native_context)
+
+
+version_info = version

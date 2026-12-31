@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import pytest
 
-from etassia import RenderError, Unported, render
+from etassia import RenderError, Unported, render, version
 
 FLOWCHART = "flowchart TD\n  A[Start] --> B[End]\n"
 PLANTUML = "@startuml\nAlice -> Bob : hello\n@enduml\n"
@@ -34,3 +34,12 @@ def test_unknown_theme_raises_unported(engine) -> None:  # noqa: ARG001
 def test_invalid_options_json_raises_render_error(engine) -> None:  # noqa: ARG001
     with pytest.raises(RenderError):
         render(FLOWCHART, options={"verbose": "not-a-bool"})
+
+
+def test_version_reports_the_triple(engine) -> None:  # noqa: ARG001
+    info = version()
+    assert info["document"] == "0.1"
+    assert info["layout_engine"] == "elkr"
+    assert info["algorithm"] == "layered"
+    assert info["renderer"] == "etassia"
+    assert info["triple"]["layout_engine"]["name"] == "elkr"

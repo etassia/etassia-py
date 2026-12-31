@@ -15,15 +15,19 @@ from ._ffi import (
     load,
     render,
     render_dim,
+    version,
+    version_info,
+    version_triple,
 )
 
 try:
     # The installed distribution's version is authoritative: pyproject is
     # the single source, and a hardcoded literal here went stale in the
     # sibling product (parsanol ruby#369's packaging twin).
-    from importlib.metadata import PackageNotFoundError, version
+    from importlib.metadata import PackageNotFoundError
+    from importlib.metadata import version as distribution_version
 
-    __version__ = version("etassia")
+    __version__ = distribution_version("etassia")
 except PackageNotFoundError:  # running from a source checkout
     __version__ = "0.0.0.dev0"
 
@@ -37,4 +41,7 @@ __all__ = [
     "engine_commit",
     "load",
     "render",
+    "version",
+    "version_info",
+    "version_triple",
 ]
