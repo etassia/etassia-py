@@ -10,6 +10,7 @@ every ported diagram type. The corpus's fallback buckets (`error` and
 from __future__ import annotations
 
 import collections
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -45,8 +46,11 @@ def golden_cases() -> list[dict]:
 def test_every_golden_case_byte_identical(engine) -> None:
     counts: dict[str, list[int]] = collections.defaultdict(lambda: [0, 0, 0])  # match, unported, fail
     first_failure: dict[str, str] = {}
-    for case in golden_cases():
-        source = (CORPUS_DIR / case["case"]).read_bytes().decode("utf-8")
+    cases = golden_cases()
+    for case in cases:
+        source_bytes = (CORPUS_DIR / case["case"]).read_bytes()
+        assert hashlib.sha256(source_bytes).hexdigest() == case["source_sha256"], case["case"]
+        source = source_bytes.decode("utf-8")
         want = (CORPUS_DIR / case["case"].replace(".mmd", ".svg")).read_bytes()
         row = counts[case["type"]]
         try:
@@ -70,4 +74,5 @@ def test_every_golden_case_byte_identical(engine) -> None:
     }
     assert not ported_unported, f"ported types raised Unported: {ported_unported}"
     assert total[0] + total[1] >= MIN_PAIRS, f"unexpectedly small corpus: {total[0] + total[1]}"
+    assert total[0] + total[1] + total[2] == len(cases), "golden cases were skipped"
     assert total[0] >= MIN_MATCHED, f"natively matched count dropped: {total[0]}"

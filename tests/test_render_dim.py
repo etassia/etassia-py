@@ -28,6 +28,14 @@ def test_render_dim_is_deterministic(engine) -> None:  # noqa: ARG001
     assert render_dim(document()) == render_dim(document())
 
 
+def test_render_dim_matches_the_rust_golden(engine) -> None:  # noqa: ARG001
+    golden = (
+        REPO / "etassia-rs" / "crates" / "etassia-dim" / "tests" / "golden"
+        / "flowchart-as-dim.svg"
+    ).read_text(encoding="utf-8")
+    assert render_dim(document()) == golden
+
+
 def test_render_dim_rejects_a_foreign_version(engine) -> None:  # noqa: ARG001
     wrong = json.loads(document())
     wrong["dim"] = "9.9"
