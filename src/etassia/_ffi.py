@@ -172,8 +172,8 @@ class NativeContext:
             self._lib = _load_library(self.library_path)
         return self._lib
 
-    def render(self, source: str) -> str:
-        return render(source, native_context=self)
+    def render(self, source: str, *, options: dict | None = None) -> str:
+        return render(source, options=options, native_context=self)
 
     def detect(self, source: str) -> str:
         return detect(source, native_context=self)
@@ -248,15 +248,26 @@ def _resolve_library(
 def render(
     source: str,
     *,
+    options: dict | None = None,
     library_path: str | Path | None = None,
     native_context: NativeContext | None = None,
 ) -> str:
-    """Render a diagram source to SVG; raises Unported or RenderError on failure."""
+    """Render a diagram source to SVG; raises Unported or RenderError on failure.
+
+    ``options`` carries engine render options (``theme``, ``notation``,
+    ``layout_engine``, ``today``, ``verbose``); unsupported options raise
+    ``Unported`` so callers can fall back to the Ruby reference.
+    """
     if not isinstance(source, str):
         raise TypeError("source must be a str")
     lib = _resolve_library(library_path, native_context)
     payload = source.encode("utf-8")
-    status, data = _exchange(lib.etassia_render(payload, len(payload), None), lib)
+    opts = (
+        json.dumps(options, separators=(",", ":")).encode("utf-8")
+        if options is not None
+        else None
+    )
+    status, data = _exchange(lib.etassia_render(payload, len(payload), opts), lib)
     if status != 0:
         _raise_for_wire(data)
     return data.decode("utf-8")
