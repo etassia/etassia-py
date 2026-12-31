@@ -46,6 +46,21 @@ diagram_type = etassia.detect('pie\n  "a": 1\n')     # "pie"
 
 etassia.engine_commit()   # the pinned etassia-rs commit
 etassia.__version__       # this package's version
+
+# Options and version triple (JSON-compatible dict)
+svg = etassia.render(
+    "flowchart TD\n  A --> B\n",
+    options={"theme": "dark", "notation": "mermaid"},
+)
+info = etassia.version()      # alias: etassia.version_triple()
+info["document"], info["layout_engine"], info["renderer"]
+
+# DIM 0.1 document rendering
+svg = etassia.render_dim(open("diagram.dim").read())
+
+# Detection and error classes
+etassia.detect("dot:\n") if False else etassia.detect("pie\n  \"a\": 1\n")
+# RenderError, Unported, EtassiaError
 ```
 
 On rejection, `render` and `detect` raise `Unported` when the engine's error
@@ -76,7 +91,7 @@ exact commit.
 | Diagram type detection | **works** — `detect` returns the corpus type name for every recognized source and reports `DiagramTypeError` otherwise |
 | Unported routing | **works** — the remaining 23 cases (the `error` bucket and unrecognized sources routed to `unknown`) raise `Unported` |
 | Explicit native libraries | **works** — exclusive `library_path`, shared `NativeContext`, `ETASSIA_CDYLIB` |
-| Wheels on PyPI | not yet published — `release.yml` builds and audits the platform wheels; the trusted-publisher registration is owner-side |
+| Wheels on PyPI | **works** — 0.1.2 published for macOS universal2, Linux x86_64/aarch64 and Windows x64/ARM64/x86; `release.yml` audits the published wheels |
 
 ## Development
 

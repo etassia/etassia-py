@@ -28,7 +28,7 @@ Repository = "https://github.com/etassia/etassia-py"
 where = ["src"]
 
 [tool.setuptools.package-data]
-etassia = ["lib/*.so", "lib/*.dylib", "lib/*.dll", "etassia-rs-version.txt"]
+etassia = ["lib/*.so", "lib/*.dylib", "lib/*.dll", "etassia-rs-version.txt", "py.typed"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
