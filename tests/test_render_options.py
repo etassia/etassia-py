@@ -46,11 +46,7 @@ def test_version_reports_the_triple(engine) -> None:  # noqa: ARG001
 
 
 def test_dot_notation_is_rendered_natively(engine) -> None:  # noqa: ARG001
-    dot = "digraph G {
-  A [label="Start"];
-  A -> B;
-}
-"
+    dot = 'digraph G {\n  A [label="Start"];\n  A -> B;\n}\n'
     svg = render(dot)
     assert svg.startswith("<svg")
     assert "Start" in svg
