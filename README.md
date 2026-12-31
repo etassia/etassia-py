@@ -51,11 +51,11 @@ etassia.__version__       # this package's version
 On rejection, `render` and `detect` raise `Unported` when the engine's error
 wire carries the class "Unported", which means the diagram type is recognized
 but has no Rust renderer yet, so callers may fall back to another
-implementation; `sankey-beta` sources behave this way. Every other error class
-raises `RenderError`: `DiagramTypeError` when the source is not a recognized
-diagram, and `ParseError` when the body is rejected for its type. The engine
-bakes its parse artifact into the cdylib at compile time; this package loads
-no artifact file and verifies no artifact checksum.
+implementation; the `error` bucket and unrecognized sources behave this way.
+Every other error class raises `RenderError`: `DiagramTypeError` when the
+source is not a recognized diagram, and `ParseError` when the body is rejected
+for its type. The engine bakes its parse artifact into the cdylib at compile
+time; this package loads no artifact file and verifies no artifact checksum.
 
 ## Releases
 
@@ -72,9 +72,9 @@ exact commit.
 
 | Capability | State |
 |---|---|
-| Native render, byte-identical SVG | **works** — 1183 of the 1206 golden-corpus cases render through the cdylib byte-identically with the Ruby implementation, with zero mismatches |
+| Native render, byte-identical SVG | **works** — 1900 of the 1923 golden-corpus cases render through the cdylib byte-identically with the Ruby implementation, with zero mismatches |
 | Diagram type detection | **works** — `detect` returns the corpus type name for every recognized source and reports `DiagramTypeError` otherwise |
-| Unported routing | **works** — the remaining 23 cases (the `error` bucket and unrecognized sources routed to `unknown`) raise `Unported`, and `sankey-beta` is declined the same way, matching the ruby binding's native spec |
+| Unported routing | **works** — the remaining 23 cases (the `error` bucket and unrecognized sources routed to `unknown`) raise `Unported` |
 | Explicit native libraries | **works** — exclusive `library_path`, shared `NativeContext`, `ETASSIA_CDYLIB` |
 | Wheels on PyPI | not yet published — `release.yml` builds and audits the platform wheels; the trusted-publisher registration is owner-side |
 

@@ -3,9 +3,8 @@ Ruby-generated SVG.
 
 Mirrors crates/etassia/tests/golden.rs and the ruby binding's golden replay:
 the engine's SVG must be byte-identical with the reference implementation on
-every ported diagram type. The corpus's fallback buckets (`error`, `unknown`,
-plus any type the engine declines such as `sankey`) may raise Unported; they
-are counted, never compared.
+every ported diagram type. The corpus's fallback buckets (`error` and
+`unknown`) may raise Unported; they are counted, never compared.
 """
 
 from __future__ import annotations
@@ -21,7 +20,7 @@ from etassia import Unported, render
 
 # The corpus's fallback buckets that exist to prove the Ruby fallback path;
 # every other corpus type is ported and must render byte-identically.
-FALLBACK_TYPES = {"error", "unknown", "sankey"}
+FALLBACK_TYPES = {"error", "unknown"}
 
 CORPUS_DIR = Path(
     os.environ.get("ETASSIA_CORPUS_DIR", "")
@@ -31,7 +30,7 @@ CORPUS_DIR = Path(
 # The corpus grows as diagram types land (a new type ships with its cases in
 # the same ride), so these are floors, not pins.
 MIN_PAIRS = 20
-MIN_MATCHED = 1000
+MIN_MATCHED = 1800
 
 
 def golden_cases() -> list[dict]:

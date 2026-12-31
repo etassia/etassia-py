@@ -49,7 +49,7 @@ class RenderError(EtassiaError):
 class Unported(EtassiaError):
     """The diagram type is recognized but has no Rust renderer yet (class "Unported").
 
-    `diagram_type` carries the type name from the wire message ("sankey",
+    `diagram_type` carries the type name from the wire message ("error",
     "unknown" for an unrecognized diagram, ...); callers may fall back to
     another implementation.
     """

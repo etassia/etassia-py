@@ -11,7 +11,7 @@ import pytest
 
 from etassia import EtassiaError, RenderError, Unported, detect, render
 
-UNPORTED_SOURCE = "sankey-beta\na,b,1\n"
+UNPORTED_SOURCE = "error\n"
 UNRECOGNIZED_SOURCE = "not a diagram at all\n"
 
 
@@ -19,11 +19,11 @@ def test_unported_type_raises_unported(engine) -> None:
     with pytest.raises(Unported) as raised:
         render(UNPORTED_SOURCE)
     # The str form is the type name, matching the ruby binding's message.
-    assert str(raised.value) == "sankey"
-    assert raised.value.diagram_type == "sankey"
+    assert str(raised.value) == "error"
+    assert raised.value.diagram_type == "error"
     assert raised.value.wire == {
         "class": "Unported",
-        "message": "sankey",
+        "message": "error",
         "line": 0,
         "col": 0,
     }

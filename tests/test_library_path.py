@@ -102,6 +102,6 @@ def test_native_context_missing_library_is_exclusive(monkeypatch) -> None:
 def test_typed_rejections_through_a_context(real_library_path) -> None:
     context = NativeContext(real_library_path)
     with pytest.raises(Unported):
-        context.render("sankey-beta\na,b,1\n")
+        context.render("error\n")
     with pytest.raises(EtassiaError):
         context.detect("")
