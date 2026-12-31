@@ -59,7 +59,7 @@ info["document"], info["layout_engine"], info["renderer"]
 svg = etassia.render_dim(open("diagram.dim").read())
 
 # Detection and error classes
-etassia.detect("dot:\n") if False else etassia.detect("pie\n  \"a\": 1\n")
+diagram_type = etassia.detect('pie\n  "a": 1\n')
 # RenderError, Unported, EtassiaError
 ```
 
