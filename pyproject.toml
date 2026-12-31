@@ -8,7 +8,7 @@ name = "etassia"
 # etassia-rs engine commit) are bumped together in one ride commit. Every
 # wheel vendors the cdylib built from that exact commit, and the audit job
 # asserts the version PyPI served equals this file's value.
-version = "0.1.1"
+version = "0.1.2"
 description = "Python binding for the etassia diagram engine: Mermaid-syntax diagram sources rendered to SVG through the etassia C ABI"
 readme = "README.md"
 license = { text = "BSD-2-Clause" }
