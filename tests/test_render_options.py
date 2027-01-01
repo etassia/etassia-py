@@ -41,7 +41,7 @@ def test_invalid_options_json_raises_render_error(engine) -> None:  # noqa: ARG0
 
 def test_version_reports_the_triple(engine) -> None:  # noqa: ARG001
     info = version()
-    assert info["document"] == "0.1"
+    assert info["document"] == "0.2"
     assert info["layout_engine"] == "elkr"
     assert info["algorithm"] == "layered"
     assert info["renderer"] == "etassia"
@@ -62,4 +62,4 @@ def test_metadata_option_injects_hash_and_triple(engine) -> None:  # noqa: ARG00
     assert "data-etassia-version-triple=" in svg
     assert f'data-etassia-svg-sha256="{hashlib.sha256(plain.encode()).hexdigest()}"' in svg
     assert "data-etassia-svg-sha256=" not in plain
-    assert '"document":"0.1"' in svg or "&quot;document&quot;:&quot;0.1&quot;" in svg
+    assert '"document":"0.2"' in svg or "&quot;document&quot;:&quot;0.2&quot;" in svg
