@@ -12,6 +12,7 @@ module loads and verifies no artifact file.
 from __future__ import annotations
 
 import ctypes
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -266,22 +267,54 @@ def render(
     """Render a diagram source to SVG; raises Unported or RenderError on failure.
 
     ``options`` carries engine render options (``theme``, ``notation``,
-    ``layout_engine``, ``today``, ``verbose``); unsupported options raise
-    ``Unported`` so callers can fall back to the Ruby reference.
+    ``layout_engine``, ``today``, ``verbose``) and the opt-in ``metadata``
+    flag; unsupported option values raise ``Unported`` so callers can fall
+    back to the Ruby reference. ``metadata=True`` embeds the version triple
+    and SVG SHA-256 data attributes on the root SVG element.
     """
     if not isinstance(source, str):
         raise TypeError("source must be a str")
+    engine_options = dict(options) if options is not None else None
+    metadata = False
+    if engine_options is not None and "metadata" in engine_options:
+        metadata = engine_options.pop("metadata")
+        if not isinstance(metadata, bool):
+            raise RenderError("metadata must be a boolean")
     lib = _resolve_library(library_path, native_context)
     payload = source.encode("utf-8")
     opts = (
-        json.dumps(options, separators=(",", ":")).encode("utf-8")
-        if options is not None
+        json.dumps(engine_options, separators=(",", ":")).encode("utf-8")
+        if engine_options is not None
         else None
     )
     status, data = _exchange(lib.etassia_render(payload, len(payload), opts), lib)
     if status != 0:
         _raise_for_wire(data)
-    return data.decode("utf-8")
+    svg = data.decode("utf-8")
+    if not metadata:
+        return svg
+    info = version(library_path=library_path, native_context=native_context)
+    return _inject_metadata(svg, info)
+
+
+def _inject_metadata(svg: str, info: dict) -> str:
+    hash_value = hashlib.sha256(svg.encode("utf-8")).hexdigest()
+    triple = _escape_attr(json.dumps(info, separators=(",", ":")))
+    attrs = (
+        f' data-etassia-svg-sha256="{hash_value}"'
+        f' data-etassia-version-triple="{triple}"'
+    )
+    pos = svg.find(">")
+    return svg if pos < 0 else f"{svg[:pos]}{attrs}{svg[pos:]}"
+
+
+def _escape_attr(text: str) -> str:
+    return (
+        text.replace("&", "&amp;")
+        .replace("<", "&lt;")
+        .replace(">", "&gt;")
+        .replace('"', "&quot;")
+    )
 
 
 def detect(

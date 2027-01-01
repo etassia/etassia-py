@@ -3,6 +3,9 @@ Unported fallback for options the native engine cannot reproduce."""
 
 from __future__ import annotations
 
+import hashlib
+import json
+
 import pytest
 
 from etassia import RenderError, Unported, render, version
@@ -50,3 +53,13 @@ def test_dot_notation_is_rendered_natively(engine) -> None:  # noqa: ARG001
     svg = render(dot)
     assert svg.startswith("<svg")
     assert "Start" in svg
+
+
+def test_metadata_option_injects_hash_and_triple(engine) -> None:  # noqa: ARG001
+    plain = render(FLOWCHART)
+    svg = render(FLOWCHART, options={"metadata": True})
+    assert "data-etassia-svg-sha256=" in svg
+    assert "data-etassia-version-triple=" in svg
+    assert f'data-etassia-svg-sha256="{hashlib.sha256(plain.encode()).hexdigest()}"' in svg
+    assert "data-etassia-svg-sha256=" not in plain
+    assert '"document":"0.1"' in svg or "&quot;document&quot;:&quot;0.1&quot;" in svg
