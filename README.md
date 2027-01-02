@@ -72,6 +72,19 @@ source is not a recognized diagram, and `ParseError` when the body is rejected
 for its type. The engine bakes its parse artifact into the cdylib at compile
 time; this package loads no artifact file and verifies no artifact checksum.
 
+## Benchmarks
+
+```sh
+# with a built cdylib (or a wheel's vendored library)
+export ETASSIA_CDYLIB=/path/to/etassia-rs/target/release/libetassia_ffi.dylib
+python3 scripts/benchmark.py          # markdown summary
+python3 scripts/benchmark.py --json   # machine-readable JSON
+```
+
+The harness measures import, first render (including ctypes library load),
+warm median/p95/mean over distinct flowchart sources, a batch pass and peak
+RSS. Results are a dated single-machine snapshot, not a guarantee.
+
 ## Releases
 
 etassia is one product on **four runtimes**: **rs** (crates.io +
